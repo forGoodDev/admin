@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – Хүслийн дэнлүү</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0a07; --bg2: #161109; --bg3: #1e1710; --card: #231d14;
+      --accent: #e8873a; --accent2: #f5b36a; --accent-dim: rgba(232,135,58,0.15);
+      --text: #f0e8d8; --text2: #b09a7a; --text3: #6b5a42;
+      --border: #2e2418; --border2: rgba(232,135,58,0.3);
+      --success: #5ebd78; --error: #e05c5c; --warning: #f5c842;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(232,135,58,0.1), transparent 70%);
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 380px;
+      text-align: center;
+    }
+    .login-card .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .login-card h2 {
+      font-family: 'Noto Serif', serif;
+      font-size: 1.4rem; margin-bottom: 0.35rem;
+    }
+    .login-card p { color: var(--text2); font-size: 0.875rem; margin-bottom: 1.75rem; }
+    .login-card input {
+      width: 100%; padding: 0.85rem 1rem;
+      background: var(--bg2); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text); font-size: 1rem; font-family: inherit;
+      margin-bottom: 0.85rem;
+      transition: border-color .2s;
+    }
+    .login-card input:focus { outline: none; border-color: var(--accent); }
+    .login-btn {
+      width: 100%; padding: 0.9rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none;
+      border-radius: var(--radius-sm);
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: opacity .2s;
+    }
+    .login-btn:hover { opacity: 0.9; }
+    .login-error {
+      color: var(--error); font-size: 0.82rem;
+      margin-top: 0.75rem; display: none;
+    }
+
+    /* ── ADMIN LAYOUT ── */
+    #adminScreen { display: none; }
+    .admin-header {
+      background: rgba(13,10,7,0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .admin-nav {
+      max-width: 1100px; margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem;
+    }
+    .admin-title {
+      font-family: 'Noto Serif', serif;
+      font-size: 1.1rem; font-weight: 700;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .admin-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; color: var(--error); border: 1px solid var(--error); }
+    .btn-danger:hover { background: rgba(224,92,92,0.1); }
+
+    .admin-body { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value {
+      font-size: 1.8rem; font-weight: 700;
+      color: var(--accent); font-family: 'Noto Serif', serif;
+      margin: 0.25rem 0;
+    }
+    .stat-sub { font-size: 0.8rem; color: var(--text2); }
+
+    /* ── CONTROLS ── */
+    .controls-row {
+      display: flex; gap: 0.75rem; flex-wrap: wrap;
+      margin-bottom: 1.25rem; align-items: center;
+    }
+    .search-box {
+      flex: 1; min-width: 180px;
+      padding: 0.6rem 0.9rem;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text); font-size: 0.9rem; font-family: inherit;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+    .search-box::placeholder { color: var(--text3); }
+    .filter-select {
+      padding: 0.6rem 0.9rem;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text); font-size: 0.9rem; font-family: inherit;
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+    .table-head h3 { font-size: 0.95rem; font-weight: 600; }
+    .order-count { font-size: 0.8rem; color: var(--text2); }
+
+    .orders-table { width: 100%; border-collapse: collapse; }
+    .orders-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3);
+      white-space: nowrap;
+    }
+    .orders-table td {
+      padding: 0.85rem 1rem;
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .orders-table tr:last-child td { border-bottom: none; }
+    .orders-table tr:hover td { background: var(--bg3); }
+
+    .phone-cell { font-weight: 600; color: var(--accent2); }
+    .address-cell { max-width: 220px; color: var(--text2); line-height: 1.4; }
+    .qty-cell { text-align: center; font-weight: 600; }
+    .price-cell { font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .date-cell { color: var(--text3); font-size: 0.8rem; white-space: nowrap; }
+    .id-cell { font-family: monospace; font-size: 0.78rem; color: var(--text3); }
+
+    .copy-btns {
+      display: flex; flex-direction: column; gap: 0.3rem; min-width: 110px;
+    }
+    .copy-btn {
+      padding: 0.28rem 0.6rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text2);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all .18s;
+      white-space: nowrap;
+      text-align: left;
+      width: 100%;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .copy-btn.copied { border-color: var(--success); color: var(--success); background: rgba(94,189,120,0.08); }
+    .copy-btn-all {
+      margin-top: 0.15rem;
+      padding: 0.32rem 0.6rem;
+      background: var(--accent-dim);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--accent2);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all .18s;
+      white-space: nowrap;
+      text-align: left;
+      width: 100%;
+      font-weight: 600;
+    }
+    .copy-btn-all:hover { background: rgba(232,135,58,0.28); }
+    .copy-btn-all.copied { border-color: var(--success); color: var(--success); background: rgba(94,189,120,0.08); }
+
+    /* Empty / loading states */
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--text3);
+    }
+    .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+    .loading-state {
+      text-align: center; padding: 2rem;
+      color: var(--text2); font-size: 0.9rem;
+    }
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      display: inline-block; margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--accent-dim);
+      color: var(--accent2);
+    }
+
+    /* Toast */
+    #adminToast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--card); border: 1px solid var(--border2);
+      color: var(--text); padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: all .3s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    #adminToast.show { transform: translateY(0); opacity: 1; }
+    #adminToast.success { border-color: var(--success); }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .orders-table th:nth-child(6),
+      .orders-table td:nth-child(6) { display: none; } /* hide ID col on mobile */
+      .address-cell { max-width: 140px; }
+    }
+    @media (max-width: 480px) {
+      .orders-table th:nth-child(4),
+      .orders-table td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="icon">🔐</div>
+    <h2>Админ нэвтрэх</h2>
+    <p>Хүслийн дэнлүүгийн захиалгын самбар</p>
+    <input type="password" id="adminPass" placeholder="Нууц үг…" autocomplete="current-password">
+    <button class="login-btn" onclick="tryLogin()">Нэвтрэх</button>
+    <div class="login-error" id="loginErr">Нууц үг буруу байна</div>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="adminScreen">
+
+  <header class="admin-header">
+    <div class="admin-nav">
+      <div class="admin-title">🏮 Захиалгын самбар</div>
+      <div class="admin-actions">
+        <span id="lastRefresh" style="font-size:0.78rem;color:var(--text3);"></span>
+        <button class="btn btn-primary" onclick="loadOrders()">🔄 Шинэчлэх</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn btn-danger" onclick="logout()">Гарах</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-body">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Нийт захиалга</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-sub">бүгд</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Өнөөдрийн захиалга</div>
+        <div class="stat-value" id="stat-today">—</div>
+        <div class="stat-sub">өнөөдөр</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Нийт орлого</div>
+        <div class="stat-value" id="stat-revenue">—</div>
+        <div class="stat-sub">төгрөг</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Нийт дэнлүү</div>
+        <div class="stat-value" id="stat-qty">—</div>
+        <div class="stat-sub">ширхэг</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-row">
+      <input class="search-box" type="text" id="searchBox" placeholder="🔍 Утас эсвэл хаягаар хайх…" oninput="renderTable()">
+      <select class="filter-select" id="sortSelect" onchange="renderTable()">
+        <option value="newest">Хамгийн сүүлд нь</option>
+        <option value="oldest">Хамгийн хуучин нь</option>
+        <option value="price-high">Үнэ: их→бага</option>
+        <option value="price-low">Үнэ: бага→их</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>📋 Захиалгуудын жагсаалт</h3>
+        <span class="order-count" id="orderCount"></span>
+      </div>
+      <div id="tableBody">
+        <div class="loading-state">
+          <span class="spinner"></span> Ачааллаж байна…
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /adminScreen -->
+
+<div id="adminToast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const ADMIN_CONFIG = {
+  // Change this password! In production, use server-side auth.
+  PASSWORD: 'husliindenluu2026',
+
+  // Your Google Apps Script Web App URL
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw7qCw9I3MSA389DP5MVlshKZ7gu0FFp3KXjkPhnVlJd0KwaPO7MWg_lvVl_SQyeo1m/exec',
+
+  PRODUCT_PRICE: 8000,
+  DELIVERY_PRICE: 6000,
+
+  AUTO_REFRESH_INTERVAL: 60000, // 60 секунд бүр автоматаар шинэчлэх
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let allOrders = [];
+let refreshTimer = null;
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+function tryLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass === ADMIN_CONFIG.PASSWORD) {
+    sessionStorage.setItem('admin_auth', '1');
+    showAdmin();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminPass').focus();
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('admin_auth');
+  clearInterval(refreshTimer);
+  document.getElementById('adminScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+document.getElementById('adminPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryLogin();
+});
+
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminScreen').style.display = 'block';
+  loadOrders();
+  refreshTimer = setInterval(loadOrders, ADMIN_CONFIG.AUTO_REFRESH_INTERVAL);
+}
+
+// Check if already logged in
+if (sessionStorage.getItem('admin_auth') === '1') showAdmin();
+
+// ══════════════════════════════════════════════
+// LOAD ORDERS FROM GOOGLE SHEETS
+// ══════════════════════════════════════════════
+async function loadOrders() {
+  setTableLoading(true);
+
+  try {
+    const url = ADMIN_CONFIG.SCRIPT_URL + '?action=getOrders&t=' + Date.now();
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.success && Array.isArray(data.orders)) {
+      allOrders = data.orders;
+    } else if (Array.isArray(data)) {
+      allOrders = data;
+    } else {
+      throw new Error('Unexpected response format');
+    }
+
+    renderTable();
+    updateStats();
+    document.getElementById('lastRefresh').textContent =
+      'Сүүлд: ' + new Date().toLocaleTimeString('mn-MN');
+    showToast('✅ Амжилттай шинэчлэгдлээ', 'success');
+  } catch (err) {
+    console.error('Load error:', err);
+    // Fallback: show demo data if fetch fails (e.g. CORS during development)
+    if (allOrders.length === 0) {
+      allOrders = getDemoOrders();
+    }
+    renderTable();
+    updateStats();
+    showToast('⚠️ Google Sheets-ээс уншиж чадсангүй. Demo өгөгдөл харуулж байна.');
+  }
+}
+
+function getDemoOrders() {
+  return [
+    { orderId: 'HD-DEMO1', phone: '99112233', address: 'СБД, 3-р хороо, 45-р байр, 12 тоот', quantity: 3, total: 30000, date: '2026/4/25 14:30:00' },
+    { orderId: 'HD-DEMO2', phone: '88990011', address: 'БЗД, 5-р хороо, Наран цогцолбор, 2-р байр', quantity: 1, total: 14000, date: '2026/4/25 10:12:00' },
+    { orderId: 'HD-DEMO3', phone: '77661122', address: 'ХУД, 9-р хороо, Чингисийн өргөн чөлөө', quantity: 5, total: 46000, date: '2026/4/24 20:05:00' },
+  ];
+}
+
+function setTableLoading(show) {
+  if (show) {
+    document.getElementById('tableBody').innerHTML = `
+      <div class="loading-state">
+        <span class="spinner"></span> Ачааллаж байна…
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// RENDER TABLE
+// ══════════════════════════════════════════════
+function renderTable() {
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+
+  let orders = allOrders.filter(o => {
+    const text = (o.phone + ' ' + o.address + ' ' + o.orderId).toLowerCase();
+    return text.includes(search);
+  });
+
+  orders.sort((a, b) => {
+    switch (sort) {
+      case 'oldest': return new Date(a.date) - new Date(b.date);
+      case 'price-high': return Number(b.total) - Number(a.total);
+      case 'price-low': return Number(a.total) - Number(b.total);
+      default: return new Date(b.date) - new Date(a.date);
+    }
+  });
+
+  document.getElementById('orderCount').textContent = orders.length + ' захиалга';
+
+  if (orders.length === 0) {
+    document.getElementById('tableBody').innerHTML = `
+      <div class="empty-state">
+        <span class="icon">📭</span>
+        ${search ? 'Хайлтад тохирох захиалга олдсонгүй' : 'Захиалга байхгүй байна'}
+      </div>`;
+    return;
+  }
+
+  const rows = orders.map(o => {
+    const total = Number(o.total) || (Number(o.quantity) * ADMIN_CONFIG.PRODUCT_PRICE + ADMIN_CONFIG.DELIVERY_PRICE);
+    const note  = o.note || '';
+
+    // Safe data attrs — store values to read in cp()
+    const phoneEnc   = encodeURIComponent(o.phone);
+    const addrEnc    = encodeURIComponent(o.address || '');
+    const qtyText    = encodeURIComponent(o.quantity + ' ширхэг');
+    const totalText  = encodeURIComponent(fmt(total));
+    const noteEnc    = encodeURIComponent(note);
+    const allLines   = [
+      '📞 ' + o.phone,
+      '📍 ' + (o.address || ''),
+      '📦 ' + o.quantity + ' ширхэг',
+      '💰 ' + fmt(total),
+      note ? '📝 ' + note : '',
+      '📅 ' + (o.date || ''),
+    ].filter(Boolean).join('\n');
+    const allEnc = encodeURIComponent(allLines);
+
+    const noteBtn = note
+      ? `<button class="copy-btn" onclick="cp(this, decodeURIComponent('${noteEnc}'), '📝')">📝 Нэмэлт</button>`
+      : '';
+
+    return `
+      <tr>
+        <td class="phone-cell">
+          <a href="tel:${o.phone}" style="color:inherit;text-decoration:none;">📞 ${o.phone}</a>
+        </td>
+        <td class="address-cell">${escHtml(o.address)}</td>
+        <td class="qty-cell">${o.quantity}</td>
+        <td class="price-cell">${fmt(total)}</td>
+        <td class="date-cell">${o.date || '—'}</td>
+        <td class="id-cell">${o.orderId || '—'}</td>
+        <td>
+          <div class="copy-btns">
+            <button class="copy-btn" onclick="cp(this, decodeURIComponent('${phoneEnc}'), '📞')">📞 Утас</button>
+            <button class="copy-btn" onclick="cp(this, decodeURIComponent('${addrEnc}'), '📍')">📍 Хаяг</button>
+            <button class="copy-btn" onclick="cp(this, decodeURIComponent('${qtyText}'), '📦')">📦 Тоо</button>
+            <button class="copy-btn" onclick="cp(this, decodeURIComponent('${totalText}'), '💰')">💰 Нийт</button>
+            ${noteBtn}
+            <button class="copy-btn-all" onclick="cp(this, decodeURIComponent('${allEnc}'), '📋')">📋 Бүгд</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('tableBody').innerHTML = `
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Утас</th>
+          <th>Хаяг</th>
+          <th>Тоо</th>
+          <th>Нийт</th>
+          <th>Огноо</th>
+          <th>Дугаар</th>
+          <th>Үйлдэл</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ══════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════
+function updateStats() {
+  const today = new Date().toLocaleDateString('mn-MN');
+
+  const totalOrders = allOrders.length;
+  const todayOrders = allOrders.filter(o => {
+    return o.date && o.date.startsWith(today.replace(/\//g, '/'));
+  }).length;
+  const totalRevenue = allOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const totalQty = allOrders.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+
+  document.getElementById('stat-total').textContent = totalOrders;
+  document.getElementById('stat-today').textContent = todayOrders;
+  document.getElementById('stat-revenue').textContent = fmt(totalRevenue);
+  document.getElementById('stat-qty').textContent = totalQty;
+}
+
+// ══════════════════════════════════════════════
+// COPY ORDER
+// ══════════════════════════════════════════════
+function cp(btn, text, icon) {
+  const origText = btn.textContent;
+  const doCopy = () => {
+    btn.textContent = '✅ Хуулагдлаа';
+    btn.classList.add('copied');
+    showToast((icon || '📋') + ' Хуулагдлаа', 'success');
+    setTimeout(() => {
+      btn.textContent = origText;
+      btn.classList.remove('copied');
+    }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(doCopy).catch(() => fallbackCopy(text, doCopy));
+  } else {
+    fallbackCopy(text, doCopy);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  const el = document.createElement('textarea');
+  el.value = text;
+  el.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(el);
+  el.focus(); el.select();
+  try { document.execCommand('copy'); callback(); } catch(e) {}
+  document.body.removeChild(el);
+}
+
+// ══════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════
+function exportCSV() {
+  if (!allOrders.length) { showToast('Гаргах захиалга байхгүй'); return; }
+
+  const BOM = '\uFEFF';
+  const header = ['Захиалгын дугаар', 'Утас', 'Хаяг', 'Тоо', 'Нийт', 'Огноо'];
+  const rows = allOrders.map(o => [
+    o.orderId || '',
+    o.phone,
+    '"' + (o.address || '').replace(/"/g, '""') + '"',
+    o.quantity,
+    o.total || '',
+    o.date || '',
+  ].join(','));
+
+  const csv = BOM + [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'zahialgууд_' + new Date().toISOString().slice(0,10) + '.csv';
+  link.click();
+  showToast('✅ CSV татагдлаа', 'success');
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const fmt = n => Number(n).toLocaleString('mn-MN') + '₮';
+const ADMIN_CONFIG_REF = ADMIN_CONFIG; // for use in template literals
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('adminToast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3500);
+}
+</script>
+</body>
+</html>
